@@ -1,6 +1,5 @@
 #include "ssd1306.h"
 
-
 void SSD1306_Init(void) {
 	I2C_Start();
 	I2C_SendAddress(SSD1306_ADDRESS);
