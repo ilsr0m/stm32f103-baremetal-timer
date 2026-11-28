@@ -84,7 +84,9 @@ void I2C_Start(void) {
 	// Form START
 	i2c->CR1 |= (1U << 8);
 	// Wait until the I2C controller set SB (SB == 1) 
-	while(!(i2c->SR1 & I2C_SR1_SB)){}
+	while(!(i2c->SR1 & I2C_SR1_SB)) {
+		// TODO: Add error handling 
+	}
 }
 
 void I2C_Stop(void) {
@@ -99,7 +101,9 @@ void I2C_SendAddress(uint8_t addr) {
 	// Then send address
 	i2c->DR = (uint16_t)(addr << 1);
 	// Wait until the I2C controller set ADDR (ADDR == 1)
-	while(!(i2c->SR1 & I2C_SR1_ADDR)){}
+	while(!(i2c->SR1 & I2C_SR1_ADDR)) {
+		// TODO: Add error handling 
+	}
 	// unset registers SR1 and SR2
 	(void)i2c->SR1;
 	(void)i2c->SR2;
@@ -108,7 +112,9 @@ void I2C_SendAddress(uint8_t addr) {
 void I2C_WriteByte(uint8_t data) {
 	I2C_TypeDef *i2c = I2C_GetInstance();
 	i2c->DR = data;
-	while(!(i2c->SR1 & I2C_SR1_BTF)){}	
+	while(!(i2c->SR1 & I2C_SR1_BTF)) {
+		// TODO: Add error handling 
+	}	
 }
 
 
