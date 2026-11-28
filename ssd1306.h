@@ -1,0 +1,32 @@
+#ifndef SSD1306_H
+#define SSD1306_H
+
+#include "i2c.h"
+#include <stdint.h>
+
+#define SSD1306_ADDRESS 0x3C
+
+#define SSD1306_CONTROL_CMD 	0x00
+#define SSD1306_CONTROL_DATA 	0x40
+
+#define SSD1306_DISPLAY_OFF 0xAE
+#define SSD1306_DISPLAY_ON 	0xAF
+
+#define SSD1306_ALL_ON 0xA5
+#define SSD1306_ALL_ON_RESUME 0xA4
+
+#define SSD1306_CHARGE_PUMP 0x8D
+#define SSD1306_CHARGE_ON 	0x14
+
+#define SSD1306_MEMORY_ADDRESSING_MODE 0x20
+#define SSD1306_PAGE_ADDRESSING_MODE 0x02
+
+#define SSD1306_WIDTH       128U
+#define SSD1306_HEIGHT      32U
+#define SSD1306_PAGE_COUNT  (SSD1306_HEIGHT / 8U)
+
+void SSD1306_Init(void);
+void SSD1306_Clear(void);
+
+
+#endif // SSD1306_H

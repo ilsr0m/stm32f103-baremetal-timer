@@ -1,0 +1,31 @@
+# Keil build directories
+Objects/
+Listings/
+DebugConfig/
+
+# Compiled files
+*.o
+*.obj
+*.axf
+*.elf
+*.hex
+*.bin
+*.map
+*.lst
+*.d
+*.crf
+*.dep
+
+# Keil user-specific files
+*.uvguix.*
+*.uvoptx
+*.uvgui.*
+
+# Backup files
+*.bak
+*.tmp
+*~
+
+# Windows files
+Thumbs.db
+Desktop.ini
