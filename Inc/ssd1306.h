@@ -35,10 +35,10 @@
 #define SSD1306_MEMORY_ADDRESSING_MODE 0x20 /**< Sets the memory addressing mode. */
 #define SSD1306_PAGE_ADDRESSING_MODE 	 0x02 /**< Selects the page addressing mode. */
 
-#define SSD1306_MULTIPLEX 			0xA8 /**<  */
-#define SSD1306_COM_PINS 				0xDA /**<  */
-#define SSD1306_DISPLAY_OFFSET 	0xD3 /**<  */
-#define SSD1306_START_LINE 			0x40 /**<  */
+#define SSD1306_MULTIPLEX 			0xA8 /**< Sets the multiplex ratio. */
+#define SSD1306_COM_PINS 				0xDA /**< Sets the COM pins hardware configuration. */
+#define SSD1306_DISPLAY_OFFSET 	0xD3 /**< Sets the vertical display offset. */
+#define SSD1306_START_LINE 			0x40 /**< Sets the display start line to zero. */
 
 /* Display dimensions */
 
@@ -51,10 +51,10 @@
  */
 typedef enum SSD1306_Status {
 	SSD1306_OK = 0,  							/**< Operation was successful. */
-	SSD1306_ERROR_VALUE = -1, 		/**< The provided value is incorrect or out of range. */
-	SSD1306_ERROR_POSITION = -2, 	/**< The specified position is invalid or outside the display bounds. */
-	SSD1306_ERROR_SIZE = -3, 			/**< The size of the element is invalid or incompatible with the display resolution. */
-	SSD1306_ERROR_OVERFLOW = -4, 	/**< The operation overflows the screen boundaries. */
+	SSD1306_ERROR_VALUE     = -1, /**< The provided value is incorrect or out of range. */
+	SSD1306_ERROR_POSITION  = -2, /**< The specified position is invalid or outside the display bounds. */
+	SSD1306_ERROR_SIZE      = -3, /**< The size of the element is invalid or incompatible with the display resolution. */
+	SSD1306_ERROR_OVERFLOW  = -4, /**< The operation overflows the screen boundaries. */
 	SSD1306_ERROR_DIRECTION = -5 	/**< The direction specified for drawing lines is incorrect. */
 } SSD1306_Status_t;
 
@@ -88,6 +88,10 @@ typedef struct SSD1306_Number {
  * @brief Initializes the SSD1306 OLED display.
  *
  * Configures the display controller for normal operation.
+ *
+ * @return I2C_OK on success, otherwise an I2C error status.
+ *
+ * @note The I2C peripheral must be initialized beforehand.
  */
 I2C_Status_t SSD1306_Init(void);
 
@@ -103,6 +107,8 @@ void SSD1306_Clear(void);
  * 
  * This function sends the currently buffered framebuffer to the SSD1306 OLED display controller, causing it to update its display with any changes made since the last update. The exact mechanism for transferring this data depends on the specific implementation and may include sending commands or directly writing pixel data to a memory-mapped register of the display controller.
  * 
+ * @return I2C_OK on success, otherwise an I2C error status.
+ *
  * @note This function should be called periodically (ideally once per frame) to ensure that dynamic content is continuously displayed, especially if the display's contents are controlled by an external controller like an MCU or CPU and not updated automatically based on user interactions or internal state changes.
  */
 I2C_Status_t SSD1306_Update(void);
@@ -114,7 +120,10 @@ I2C_Status_t SSD1306_Update(void);
  * 
  * @param[in] position The coordinates where the pixel should be drawn.
  * @param[in] state Specifies whether the pixel should be active (true) or inactive (false).
+ *
  * @return SSD1306_Status_t Returns the status of the operation, indicating success or failure with specific error codes.
+ *
+ * @note Modifies only the frame buffer. Call SSD1306_Update() to apply the changes to the display.
  */
 SSD1306_Status_t SSD1306_DrawPixel(SSD1306_Position_t position, bool state);
 
@@ -126,7 +135,10 @@ SSD1306_Status_t SSD1306_DrawPixel(SSD1306_Position_t position, bool state);
  * @param[in] start The starting point of the line.
  * @param[in] end The ending point of the line.
  * @param[in] state Specifies whether the line should be drawn with active (true) or inactive (false) pixels.
+ *
  * @return SSD1306_Status_t Returns the status of the operation, indicating success or failure with specific error codes.
+ *
+ * @note Modifies only the frame buffer. Call SSD1306_Update() to apply the changes to the display.
  */
 SSD1306_Status_t SSD1306_DrawOrthogonalLine(SSD1306_Position_t start, SSD1306_Position_t end, bool state);
 
@@ -138,10 +150,21 @@ SSD1306_Status_t SSD1306_DrawOrthogonalLine(SSD1306_Position_t start, SSD1306_Po
  * @param[in] pos The position on the display where the digit will be drawn.
  * @param[in] size The dimensions of the area allocated for this digit, which may affect how segments are rendered if they span multiple pixels.
  * @param[in] digit The digit (0-9) to be displayed.
+ *
  * @return SSD1306_Status_t Returns the status of the operation, indicating success or failure with specific error codes.
+ *
+ * @note Modifies only the frame buffer. Call SSD1306_Update() to apply the changes to the display.
  */
 SSD1306_Status_t SSD1306_DrawDigit(SSD1306_Position_t pos, SSD1306_Size_t size, uint8_t digit);
 
+/**
+ * @brief Clears all seven segments of a digit.
+ *
+ * @param pos Position of the digit.
+ * @param size Dimensions of the digit.
+ *
+ * @note Modifies only the frame buffer. Call SSD1306_Update() to apply the changes to the display.
+ */
 void SSD1306_ClearSegments(SSD1306_Position_t pos, SSD1306_Size_t size);
 
 /**
@@ -151,10 +174,24 @@ void SSD1306_ClearSegments(SSD1306_Position_t pos, SSD1306_Size_t size);
  * 
  * @param[in] pos The starting position on the display where the first digit will be drawn.
  * @param[in] number A structure containing the numeric value, formatting options (like min_digits and gap), and size information for each digit.
+ *
  * @return SSD1306_Status_t Returns the status of the operation, indicating success or failure with specific error codes.
+ * 
+ * @note Modifies only the frame buffer. Call SSD1306_Update() to apply the changes to the display.
  */
 SSD1306_Status_t SSD1306_DrawNumber(SSD1306_Position_t pos, SSD1306_Number_t number);
 
+/**
+ * @brief Draws a rectangle with an optional fill.
+ * 
+ * @param[in] pos Position of the top-left corner of the rectangle.
+ * @param[in] size Dimensions of the rectangle.
+ * @param[in] fill If true, draws a filled rectangle; otherwise, draws only its outline.
+ *
+ * @return SSD1306_Status_t Returns the status of the operation, indicating success or failure with specific error codes.
+ * 
+ * @note Modifies only the frame buffer. Call SSD1306_Update() to apply the changes to the display.
+ */
 SSD1306_Status_t SSD1306_DrawRectangle(SSD1306_Position_t pos, SSD1306_Size_t size, bool fill);
 
 #endif // SSD1306_H
