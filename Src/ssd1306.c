@@ -13,6 +13,11 @@ I2C_Status_t SSD1306_Init(void) {
 	if(i2c_status != I2C_OK) 
 		return i2c_status;
 	
+	uint8_t display_conf = 0x12;
+	
+	if(SSD1306_HEIGHT == 32U)
+		display_conf = 0x02;
+	
 	uint8_t init_commands[] = 
 	{ 
 		SSD1306_CONTROL_CMD, 
@@ -20,7 +25,7 @@ I2C_Status_t SSD1306_Init(void) {
 		SSD1306_MULTIPLEX, 
 		SSD1306_HEIGHT - 1U,
 		SSD1306_COM_PINS,
-		0x12,
+		display_conf,
 		SSD1306_DISPLAY_OFFSET,
 		0x00,
 		SSD1306_START_LINE,
