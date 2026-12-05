@@ -160,8 +160,8 @@ SSD1306_Status_t SSD1306_DrawDigit(SSD1306_Position_t pos, SSD1306_Size_t size, 
 /**
  * @brief Clears all seven segments of a digit.
  *
- * @param pos Position of the digit.
- * @param size Dimensions of the digit.
+ * @param[in] pos Position of the digit.
+ * @param[in] size Dimensions of the digit.
  *
  * @note Modifies only the frame buffer. Call SSD1306_Update() to apply the changes to the display.
  */
