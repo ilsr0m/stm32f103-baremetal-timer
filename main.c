@@ -105,7 +105,6 @@ void FadeTimeDigits(bool fade_minutes, bool fade_seconds) {
 	}
 }
 
-
 void DisplayTimeDigits(void) {
 	SSD1306_DrawNumber(MINUTES_START_POSITION, minutes);
 	SSD1306_DrawNumber(SECONDS_START_POSITION, seconds);
