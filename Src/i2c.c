@@ -88,8 +88,24 @@ I2C_Status_t I2C_Start(void) {
 	
 	// Wait until the I2C controller set SB (SB == 1) 
 	while(!(i2c->SR1 & I2C_SR1_SB)) {
-		// TODO: Add error handling 
+		// check if arbitration lost
+		if(i2c->SR1 & I2C_SR1_ARLO){
+			// clear flag
+			i2c->SR1 &= ~I2C_SR1_ARLO;
+			return I2C_ERROR_ARBITRATION;
+		}			
+			
+		// check bus error
+		if(i2c->SR1 & I2C_SR1_BERR){
+			i2c->SR1 &= ~I2C_SR1_BERR;
+			return I2C_ERROR_BUS;
+		}		
+	
 		if((SysTick_GetTicks() - start) >= I2C_TIMEOUT_MS){
+			// check if device is (dangeon) master
+			if (i2c->SR2 & I2C_SR2_MSL) {
+				i2c->CR1 |= I2C_CR1_STOP;
+			}
 			return I2C_ERROR_TIMEOUT;
 		}
 	}
@@ -114,8 +130,34 @@ I2C_Status_t I2C_SendAddress(uint8_t addr) {
 	// Wait until the I2C controller set ADDR (ADDR == 1)
 	
 	while(!(i2c->SR1 & I2C_SR1_ADDR)) {
-		// TODO: Add error handling 
+		// check acknowledge error
+		if(i2c->SR1 & I2C_SR1_AF) {
+			
+			// generate STOP confition
+			i2c->CR1 |= I2C_CR1_STOP;
+			// clear flag
+			i2c->SR1 &= ~I2C_SR1_AF;
+			return I2C_ERROR_NACK;
+		}
+		
+		// check if arbitration lost
+		if(i2c->SR1 & I2C_SR1_ARLO){
+			// clear flag
+			i2c->SR1 &= ~I2C_SR1_ARLO;
+			return I2C_ERROR_ARBITRATION;
+		}			
+			
+		// check bus error
+		if(i2c->SR1 & I2C_SR1_BERR){
+			i2c->SR1 &= ~I2C_SR1_BERR;
+			return I2C_ERROR_BUS;
+		}	
+		
 		if((SysTick_GetTicks() - start) >= I2C_TIMEOUT_MS){
+			// check if device is (dangeon) master
+			if (i2c->SR2 & I2C_SR2_MSL) {
+				i2c->CR1 |= I2C_CR1_STOP;
+			}
 			return I2C_ERROR_TIMEOUT;
 		}
 	}
@@ -139,6 +181,7 @@ I2C_Status_t I2C_WriteByte(uint8_t data) {
 		
 		// check acknowledge error
 		if(i2c->SR1 & I2C_SR1_AF) {
+			
 			// generate STOP confition
 			i2c->CR1 |= I2C_CR1_STOP;
 			// clear flag
@@ -161,6 +204,10 @@ I2C_Status_t I2C_WriteByte(uint8_t data) {
 
 		// check software timeout - 10ms
 		if((SysTick_GetTicks() - start) >= I2C_TIMEOUT_MS){
+			// check if device is (dangeon) master
+			if (i2c->SR2 & I2C_SR2_MSL) {
+				i2c->CR1 |= I2C_CR1_STOP;
+			}
 			return I2C_ERROR_TIMEOUT;
 		}
 		
