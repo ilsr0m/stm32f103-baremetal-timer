@@ -142,6 +142,8 @@ SSD1306_Status_t SSD1306_DrawOrthogonalLine(SSD1306_Position_t start, SSD1306_Po
  */
 SSD1306_Status_t SSD1306_DrawDigit(SSD1306_Position_t pos, SSD1306_Size_t size, uint8_t digit);
 
+void SSD1306_ClearSegments(SSD1306_Position_t pos, SSD1306_Size_t size);
+
 /**
  * @brief Draws a number on the SSD1306 display according to the provided specification.
  * 

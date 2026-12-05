@@ -213,112 +213,113 @@ static SSD1306_Status_t SSD1306_DrawSegmentG(SSD1306_Position_t pos, SSD1306_Siz
 }
 
 SSD1306_Status_t SSD1306_DrawDigit(SSD1306_Position_t pos, SSD1306_Size_t size, uint8_t digit){
-	SSD1306_Status_t status = SSD1306_OK;
 	switch(digit){
 		case 0:
-			status = SSD1306_DrawSegmentG(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentA(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentB(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentC(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentD(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentE(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentF(pos, size, true ); if(status != SSD1306_OK) return status;
+			SSD1306_DrawSegmentG(pos, size, false);
+			SSD1306_DrawSegmentA(pos, size, true );
+			SSD1306_DrawSegmentB(pos, size, true );
+			SSD1306_DrawSegmentC(pos, size, true );
+			SSD1306_DrawSegmentD(pos, size, true );
+			SSD1306_DrawSegmentE(pos, size, true );
+			SSD1306_DrawSegmentF(pos, size, true );
 			break;
 		case 1:
-			status = SSD1306_DrawSegmentA(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentD(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentE(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentF(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentG(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentB(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentC(pos, size, true ); if(status != SSD1306_OK) return status;
+			SSD1306_DrawSegmentA(pos, size, false);
+			SSD1306_DrawSegmentD(pos, size, false);
+			SSD1306_DrawSegmentE(pos, size, false);
+			SSD1306_DrawSegmentF(pos, size, false);
+			SSD1306_DrawSegmentG(pos, size, false);
+			SSD1306_DrawSegmentB(pos, size, true );
+			SSD1306_DrawSegmentC(pos, size, true );
 			break;
 		case 2:
-			status = SSD1306_DrawSegmentF(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentC(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentA(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentB(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentD(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentE(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentG(pos, size, true ); if(status != SSD1306_OK) return status;
+			SSD1306_DrawSegmentF(pos, size, false);
+			SSD1306_DrawSegmentC(pos, size, false);
+			SSD1306_DrawSegmentA(pos, size, true );
+			SSD1306_DrawSegmentB(pos, size, true );
+			SSD1306_DrawSegmentD(pos, size, true );
+			SSD1306_DrawSegmentE(pos, size, true );
+			SSD1306_DrawSegmentG(pos, size, true );
 			break;
 		case 3:
-			status = SSD1306_DrawSegmentE(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentF(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentA(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentB(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentC(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentD(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentG(pos, size, true ); if(status != SSD1306_OK) return status;
+			SSD1306_DrawSegmentE(pos, size, false);
+			SSD1306_DrawSegmentF(pos, size, false);
+			SSD1306_DrawSegmentA(pos, size, true );
+			SSD1306_DrawSegmentB(pos, size, true );
+			SSD1306_DrawSegmentC(pos, size, true );
+			SSD1306_DrawSegmentD(pos, size, true );
+			SSD1306_DrawSegmentG(pos, size, true );
 			break;
 		case 4:
-			status = SSD1306_DrawSegmentD(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentE(pos, size, false); if(status != SSD1306_OK) return status;			
-			status = SSD1306_DrawSegmentA(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentB(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentC(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentF(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentG(pos, size, true ); if(status != SSD1306_OK) return status;
+			SSD1306_DrawSegmentD(pos, size, false);
+			SSD1306_DrawSegmentE(pos, size, false);			
+			SSD1306_DrawSegmentA(pos, size, false);
+			SSD1306_DrawSegmentB(pos, size, true );
+			SSD1306_DrawSegmentC(pos, size, true );
+			SSD1306_DrawSegmentF(pos, size, true );
+			SSD1306_DrawSegmentG(pos, size, true );
 			break;
 		case 5:
-			status = SSD1306_DrawSegmentE(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentB(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentA(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentC(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentD(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentF(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentG(pos, size, true ); if(status != SSD1306_OK) return status;
+			SSD1306_DrawSegmentE(pos, size, false);
+			SSD1306_DrawSegmentB(pos, size, false);
+			SSD1306_DrawSegmentA(pos, size, true );
+			SSD1306_DrawSegmentC(pos, size, true );
+			SSD1306_DrawSegmentD(pos, size, true );
+			SSD1306_DrawSegmentF(pos, size, true );
+			SSD1306_DrawSegmentG(pos, size, true );
 			break;
 		case 6:
-			status = SSD1306_DrawSegmentB(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentA(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentC(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentD(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentE(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentF(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentG(pos, size, true ); if(status != SSD1306_OK) return status;
+			SSD1306_DrawSegmentB(pos, size, false);
+			SSD1306_DrawSegmentA(pos, size, true );
+			SSD1306_DrawSegmentC(pos, size, true );
+			SSD1306_DrawSegmentD(pos, size, true );
+			SSD1306_DrawSegmentE(pos, size, true );
+			SSD1306_DrawSegmentF(pos, size, true );
+			SSD1306_DrawSegmentG(pos, size, true );
 			break;
 		case 7:
-			status = SSD1306_DrawSegmentD(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentE(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentF(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentG(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentA(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentB(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentC(pos, size, true ); if(status != SSD1306_OK) return status;
+			SSD1306_DrawSegmentD(pos, size, false);
+			SSD1306_DrawSegmentE(pos, size, false);
+			SSD1306_DrawSegmentF(pos, size, false);
+			SSD1306_DrawSegmentG(pos, size, false);
+			SSD1306_DrawSegmentA(pos, size, true );
+			SSD1306_DrawSegmentB(pos, size, true );
+			SSD1306_DrawSegmentC(pos, size, true );
 			break;
 		case 8:
-			status = SSD1306_DrawSegmentA(pos, size, true); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentB(pos, size, true); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentC(pos, size, true); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentD(pos, size, true); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentE(pos, size, true); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentF(pos, size, true); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentG(pos, size, true); if(status != SSD1306_OK) return status;
+			SSD1306_DrawSegmentA(pos, size, true);
+			SSD1306_DrawSegmentB(pos, size, true);
+			SSD1306_DrawSegmentC(pos, size, true);
+			SSD1306_DrawSegmentD(pos, size, true);
+			SSD1306_DrawSegmentE(pos, size, true);
+			SSD1306_DrawSegmentF(pos, size, true);
+			SSD1306_DrawSegmentG(pos, size, true);
 			break;
 		case 9:
-			status = SSD1306_DrawSegmentE(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentA(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentB(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentC(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentD(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentF(pos, size, true ); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentG(pos, size, true ); if(status != SSD1306_OK) return status;
-			break;
-		case 10:
-			status = SSD1306_DrawSegmentA(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentB(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentC(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentD(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentE(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentF(pos, size, false); if(status != SSD1306_OK) return status;
-			status = SSD1306_DrawSegmentG(pos, size, false); if(status != SSD1306_OK) return status;
+			SSD1306_DrawSegmentE(pos, size, false);
+			SSD1306_DrawSegmentA(pos, size, true );
+			SSD1306_DrawSegmentB(pos, size, true );
+			SSD1306_DrawSegmentC(pos, size, true );
+			SSD1306_DrawSegmentD(pos, size, true );
+			SSD1306_DrawSegmentF(pos, size, true );
+			SSD1306_DrawSegmentG(pos, size, true );
 			break;
 		default:
 			return SSD1306_ERROR_VALUE;
 	}
 	return SSD1306_OK;
 }
+
+void SSD1306_ClearSegments(SSD1306_Position_t pos, SSD1306_Size_t size) {
+	SSD1306_DrawSegmentA(pos, size, false);
+	SSD1306_DrawSegmentB(pos, size, false);
+	SSD1306_DrawSegmentC(pos, size, false);
+	SSD1306_DrawSegmentD(pos, size, false);
+	SSD1306_DrawSegmentE(pos, size, false);
+	SSD1306_DrawSegmentF(pos, size, false);
+	SSD1306_DrawSegmentG(pos, size, false);
+}
+
 
 // TODO: add min_digits processing
 SSD1306_Status_t SSD1306_DrawNumber(SSD1306_Position_t pos, SSD1306_Number_t number) {
