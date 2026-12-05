@@ -3,65 +3,75 @@
 
 #include "i2c.h"
 #include "ssd1306.h"
-#include "systick_delay.h"
-
-void init_led(void);
-void init_btn(void); 
-void blink_btn(uint32_t period);
+#include "systick.h"
 
 
- int main(){
+
+int DisplayTimeDigits(void);
+int DisplayTimeDelimiter(void);
+
+int main() {
+	 
+	if(SysTick_Init() != SYSTICK_OK)
+		return -1;
+	
 	I2C_SetConf(I2C1_DEFAULT);
+	
 	// Interrupt program if configuration is invalid
-	if(I2C_Init() != 0) return -1;
-	SSD1306_Init();
+	if(I2C_Init() != 0) 
+		return -1;
+	
+	if(SSD1306_Init() != SSD1306_OK)
+		return -1;
+	
 	SSD1306_Clear();
 	
-	while(1)
-	{
-	}
-	/*
-	while(1) {
-		if(GPIOA->IDR & GPIO_IDR_IDR0) {
-			i2c_write_byte(SSD1306_DISPLAY_ON);
-			while(GPIOA->IDR & GPIO_IDR_IDR0){}
-		}
-		else {
-			i2c_write_byte(SSD1306_DISPLAY_OFF);
-			while(!(GPIOA->IDR & GPIO_IDR_IDR0)){}
-		}	
-	}
+	if(DisplayTimeDigits() != 0)
+		return -1;
+	
+	if(DisplayTimeDelimiter() != 0)
+		return -1;
+	
+	if(SSD1306_Update() != I2C_OK)
+		return -1;
+	
+	while(1){}
+}
+
+int DisplayTimeDigits(void){
+	/* presents time 
+		number[0] - minutes
+		number[1] - seconds
 	*/
-}
- 
-void init_led(void)
-{
-	// enable clock
-	RCC->APB2ENR |= RCC_APB2ENR_IOPCEN;
-	// PC13
-	GPIOC->CRH &= ~(3U << 20); // Reset MODE
-	GPIOC->CRH |= GPIO_CRH_MODE13_1; // Set MODE to 10 - 2MHz
-	GPIOC->CRH &= ~(3U << 22); // Reset CNF
-	GPIOC->ODR |= (1U << 13); // Disable diode
+	
+	SSD1306_Size_t size = {25, 60};
+	
+	SSD1306_Number_t number[2];
+	SSD1306_Position_t pos[2] = {{1, 2}, {size.width * 2 + 21, 2}};
+	
+	for (uint8_t i = 0; i < 2; i++) {
+		number[i].value = 0;
+		number[i].gap = 5;
+		number[i].size = size;
+		number[i].min_digits = 2;
+		
+		if(SSD1306_DrawNumber(pos[i], number[i]) != SSD1306_OK)
+			return -1;
+	}
+	
+	return 0;
 }
 
-void init_btn(void) 
-{
-	// enable clock
-	RCC->APB2ENR |= RCC_APB2ENR_IOPAEN;
+int DisplayTimeDelimiter(void){
+	SSD1306_Position_t pos[2] = {{62, 17}, {62, 44}};
+	SSD1306_Size_t size[2] = {{3, 3}, {3, 3}};
 	
-	// reset mode and cnf
-	GPIOA->CRL &= ~(3U << 0);
-	GPIOA->CRL &= ~(3U << 2);
+	// draw `:`
+	for (uint8_t i = 0; i < 2; i++) {
+		if(SSD1306_DrawRectangle(pos[i], size[i], true) != SSD1306_OK)
+			return -1;
+	}
 	
-	GPIOA->CRL |= GPIO_CRL_CNF0_1; // pull-up/pull-down
-	GPIOA->ODR &= ~(1U << 0);
-}
-
-void blink_btn(uint32_t period){
-	GPIOC->ODR &= ~(1U << 13); // Enable diode
-	delay_ms(period);
-	GPIOC->ODR |= (1U << 13); // Disable diode
-	delay_ms(period);
+	return 0;
 }
 
