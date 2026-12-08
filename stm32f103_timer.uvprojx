@@ -469,6 +469,11 @@
               <FileType>5</FileType>
               <FilePath>.\Inc\timers.h</FilePath>
             </File>
+            <File>
+              <FileName>btn.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Inc\btn.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -498,6 +503,11 @@
               <FileName>timers.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Src\timers.c</FilePath>
+            </File>
+            <File>
+              <FileName>btn.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Src\btn.c</FilePath>
             </File>
           </Files>
         </Group>
