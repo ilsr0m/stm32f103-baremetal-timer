@@ -25,7 +25,7 @@ static TIMER_Status_t TIM_GetIRQn(TIM_TypeDef *timer, IRQn_Type *irq) {
 	return TIMER_OK;
 }
 
-TIMER_Status_t TIM_Init(TIM_TypeDef *timer, uint32_t clock_hz, uint16_t period_ms) {
+TIMER_Status_t TIM_Init(TIM_TypeDef *timer, uint32_t clock_hz, uint32_t period_ms) {
 	if(clock_hz < 10000U || 
    clock_hz % 10000U != 0U ||
    clock_hz / 10000U > 65536U)
@@ -47,9 +47,33 @@ TIMER_Status_t TIM_Init(TIM_TypeDef *timer, uint32_t clock_hz, uint16_t period_m
 			
 	NVIC_EnableIRQ(irq);
 	
-	timer->PSC = clock_hz / 10000U - 1U;
-	timer->ARR = period_ms * 10U - 1U;
+	timer->PSC = (uint16_t)(clock_hz / 10000U - 1U);
+	timer->ARR = (uint16_t)(period_ms * 10U - 1U);
 	
 	return TIMER_OK;
+}
+
+TIMER_Status_t TIMER_Start(TIM_TypeDef *timer) {
+	if(timer != TIM2 && timer != TIM3 && timer != TIM4)
+		return TIMER_ERROR_POINTER;
+	
+	timer->CR1 |= TIM_CR1_CEN;
+	
+	return TIMER_OK;
+}
+
+TIMER_Status_t TIMER_Stop(TIM_TypeDef *timer) {
+	if(timer != TIM2 && timer != TIM3 && timer != TIM4)
+		return TIMER_ERROR_POINTER;
+	
+	timer->CR1 &= ~TIM_CR1_CEN;
+	
+	return TIMER_OK;
+}
+
+bool TIMER_IsRunning(TIM_TypeDef *timer){
+	if(timer != TIM2 && timer != TIM3 && timer != TIM4)
+		return false;
+	return (timer->CR1 & TIM_CR1_CEN) != 0U;
 }
 

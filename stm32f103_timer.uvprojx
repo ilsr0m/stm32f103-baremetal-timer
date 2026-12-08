@@ -464,6 +464,11 @@
               <FileType>5</FileType>
               <FilePath>.\Inc\ky040.h</FilePath>
             </File>
+            <File>
+              <FileName>timers.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Inc\timers.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -488,6 +493,11 @@
               <FileName>ky040.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Src\ky040.c</FilePath>
+            </File>
+            <File>
+              <FileName>timers.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Src\timers.c</FilePath>
             </File>
           </Files>
         </Group>

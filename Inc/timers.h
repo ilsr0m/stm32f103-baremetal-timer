@@ -3,6 +3,7 @@
 
 #include "stm32f10x.h"
 #include <stdint.h>
+#include <stdbool.h>
 
 /**
  * @brief Timer operation status codes.
@@ -26,6 +27,38 @@ typedef enum {
  * @note Assumes a timer input clock frequency of 72 MHz.
  * @note This function does not start the timer.
  */
-TIMER_Status_t TIM_Init(TIM_TypeDef *timer, uint32_t clock_hz, uint16_t period_ms);
+TIMER_Status_t TIM_Init(TIM_TypeDef *timer, uint32_t clock_hz, uint32_t period_ms);
+
+/**
+ * @brief Starts the specified hardware timer.
+ *
+ * @param[in] timer Pointer to the timer instance (TIM2, TIM3 or TIM4).
+ *
+ * @return Timer operation status.
+ *
+ * @note The timer must be initialized before calling this function.
+ */
+TIMER_Status_t TIMER_Start(TIM_TypeDef *timer);
+
+/**
+ * @brief Stops the specified hardware timer.
+ *
+ * @param[in] timer Pointer to the timer instance (TIM2, TIM3 or TIM4).
+ *
+ * @return Timer operation status.
+ *
+ * @note Stopping the timer does not reset its counter value.
+ */
+TIMER_Status_t TIMER_Stop(TIM_TypeDef *timer);
+
+/**
+ * @brief Checks whether the specified timer is running.
+ *
+ * @param[in] timer Pointer to the timer instance.
+ *
+ * @retval true Timer counter is enabled.
+ * @retval false Timer counter is disabled.
+ */
+bool TIMER_IsRunning(TIM_TypeDef *timer);
 
 #endif // TIMERS_H
