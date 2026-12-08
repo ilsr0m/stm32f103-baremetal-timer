@@ -25,12 +25,17 @@ static TIMER_Status_t TIM_GetIRQn(TIM_TypeDef *timer, IRQn_Type *irq) {
 	return TIMER_OK;
 }
 
-TIMER_Status_t TIM_Init(TIM_TypeDef *timer, uint16_t period_ms) {
-	IRQn_Type irq;
-	TIMER_Status_t status = TIMER_OK;
+TIMER_Status_t TIM_Init(TIM_TypeDef *timer, uint32_t clock_hz, uint16_t period_ms) {
+	if(clock_hz < 10000U || 
+   clock_hz % 10000U != 0U ||
+   clock_hz / 10000U > 65536U)
+    return TIMER_ERROR_FREQUENCY;
 	
 	if(period_ms == 0U || period_ms > 6553U)
     return TIMER_ERROR_PERIOD;
+	
+	IRQn_Type irq;
+	TIMER_Status_t status = TIMER_OK;
 	
 	status = TIM_InitRCC(timer);
 	if(status != TIMER_OK)
@@ -42,7 +47,7 @@ TIMER_Status_t TIM_Init(TIM_TypeDef *timer, uint16_t period_ms) {
 			
 	NVIC_EnableIRQ(irq);
 	
-	timer->PSC = 7200U - 1U;
+	timer->PSC = clock_hz / 10000U - 1U;
 	timer->ARR = period_ms * 10U - 1U;
 	
 	return TIMER_OK;
