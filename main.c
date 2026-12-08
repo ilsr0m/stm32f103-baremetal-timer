@@ -1,23 +1,29 @@
 #include "stm32f10x.h"
-#include <stdio.h>
 #include <stdlib.h>
 
 #include "i2c.h"
 #include "ssd1306.h"
 #include "ky040.h"
+#include "timers.h"
+#include "btn.h"
 #include "systick.h" 
 
-#define COUNTDOWN_TIMEOUT 1000U
-#define SELECTION_MODE_TIMEOUT 500U
+/* Start Button Values */
+#define START_BUTTON_GPIO (GPIO_TypeDef*) GPIOA
+#define START_BUTTON_PIN (uint8_t) 2U
+#define START_BUTTON_PULL (BUTTON_Pull_t) BUTTON_PULL_EXTERNAL
+
+/* Timer Values */
+#define TIMER_FREQUENCY_HZ 72000000U
+#define TIMER_TIM3_TIMEOUT 1000U
+#define TIMER_TIM4_TIMEOUT 500U
 
 #define NUMBER_SIZE (SSD1306_Size_t) {25, 60}
 #define NUMBER_GAP (uint8_t) 5U
-
 #define MINUTES_START_POSITION (SSD1306_Position_t) {1, 2}
 #define SECONDS_START_POSITION (SSD1306_Position_t) {NUMBER_SIZE.width * 2 + 21, 2}
-
-#define MINUTES_NEXT_POSITION (SSD1306_Position_t) {MINUTES_START_POSITION.x + NUMBER_SIZE.width + NUMBER_GAP, 2}
-#define SECONDS_NEXT_POSITION (SSD1306_Position_t) {SECONDS_START_POSITION.x + NUMBER_SIZE.width + NUMBER_GAP, 2}
+#define MINUTES_NEXT_POSITION  (SSD1306_Position_t) {MINUTES_START_POSITION.x + NUMBER_SIZE.width + NUMBER_GAP, 2}
+#define SECONDS_NEXT_POSITION  (SSD1306_Position_t) {SECONDS_START_POSITION.x + NUMBER_SIZE.width + NUMBER_GAP, 2}
 
 #define DELIMITER_SIZE 									(SSD1306_Size_t    )	{3, 3}
 #define DELIMIMITER_START_POSITION_UP   (SSD1306_Position_t) {62, 17}
@@ -25,14 +31,22 @@
 
 // TODO: Изменить состояние по нажатию SW 
 typedef enum {
-	TIMER_SET_MINUTES_MODE = 0,
-	TIMER_SET_SECONDS_MODE,
-	TIMER_START_COUNTDOWN_MODE,
-	TIMER_END_COUNTDOWN_MODE
+	MODE_SET_MINUTES_MODE = 0,
+	MODE_SET_SECONDS_MODE,
+	MODE_START_COUNTDOWN_MODE,
+	MODE_END_COUNTDOWN_MODE
 }timer_mode_t;
+
+static volatile timer_mode_t mode = MODE_SET_SECONDS_MODE;
 
 static SSD1306_Number_t minutes = {0, 2, NUMBER_GAP, NUMBER_SIZE};
 static SSD1306_Number_t seconds = {0, 2, NUMBER_GAP, NUMBER_SIZE};
+
+static volatile bool is_time_updated      = false;
+static volatile bool is_minutes_displayed = false;
+static volatile bool is_seconds_displayed = false;
+static volatile bool is_selection_updated = false;
+static volatile bool is_buzzer_active 	  = false;
 
 void FadeTimeDigits(bool fade_minutes, bool fade_seconds);
 void DisplayTimeDigits(bool display_minutes, bool display_seconds);
@@ -40,114 +54,159 @@ void DisplayTimeDelimiter(void);
 
 void IncrementMinutes(uint16_t value);
 void IncrementSeconds(uint16_t value);
-
 void DecrementMinutes(uint16_t value);
 void DecrementSeconds(uint16_t value);
-
-static bool is_minutes_displayed = false;
-static bool is_seconds_displayed = false;
 
 static volatile uint16_t* current_cnt = &TIM2->CNT;
 static uint16_t prev_cnt = 0;
 
-static timer_mode_t mode = TIMER_SET_SECONDS_MODE;
+void TIM3_IRQHandler(void);
+void TIM4_IRQHandler(void);
 
 int main() {
+	/* Initialize Systick */
 	if(SysTick_Init() != SYSTICK_OK)
 		return -1;
-	KY040_Init();
+	/* ------------------ */
 	
+	/* Initialize Timers */
+	if(TIM_Init(TIM3, TIMER_FREQUENCY_HZ, TIMER_TIM3_TIMEOUT) != TIMER_OK)
+		return -1;
+	if(TIM_Init(TIM4, TIMER_FREQUENCY_HZ, TIMER_TIM4_TIMEOUT) != TIMER_OK)
+		return -1;
+	/* ----------------- */
+	
+	/* Initialize Start Button */
+	if(BUTTON_Init(START_BUTTON_GPIO, START_BUTTON_PIN, START_BUTTON_PULL) != BUTTON_OK)
+		return -1;
+	/* ----------------------- */
+	
+	/* Initialize I2C */
 	I2C_SetConf(I2C1_DEFAULT);
 	if(I2C_Init() != 0) 
 		return -1;
-	
 	if(SSD1306_Init() != SSD1306_OK)
 		return -1;
+	/* -------------- */
 	
-	SSD1306_Clear();
+	/* Init Encoder KY-040 */
+	KY040_Init();
+	/* ------------------- */
 	
-	minutes.value = 30;
-	seconds.value = 20;
-	
-	DisplayTimeDigits(true, true);
-	DisplayTimeDelimiter();
-	
-	if(SSD1306_Update() != I2C_OK)
-		return -1;
-	
-	uint32_t start_countdown = SysTick_GetTicks();
-	uint32_t start_selection = SysTick_GetTicks();
-	
+	/* Button Debouncing */
 	uint8_t prev_sw = 1U;
 	uint8_t stable_sw = 1U;
 	uint32_t sw_timestamp = 0U;
 	uint8_t sw;
-	uint32_t btn_now;
-	while(1) {
-		
-		// Читаем текущее состояние кнопки
-    sw = (GPIOA->IDR & GPIO_IDR_IDR3) ? 1U : 0U;
-    btn_now = SysTick_GetTicks();
-		// Если сигнал изменился, начинаем отсчёт заново
-    if (sw != prev_sw) {
-        sw_timestamp = btn_now;
-        prev_sw = sw;
-    }
-		// Если сигнал стабилен в течение 20 мс
-    if ((btn_now - sw_timestamp >= 20U) && (sw != stable_sw)) {
-        stable_sw = sw;
-        // Если кнопка нажата
-        if (!stable_sw) {
-            mode = (mode == TIMER_SET_SECONDS_MODE)
-                 ? TIMER_SET_MINUTES_MODE
-                 : TIMER_SET_SECONDS_MODE;
-						DisplayTimeDigits(true, true);
-						if(SSD1306_Update() != I2C_OK) 
-							return -1;
-        }
-    }
+	uint32_t sw_now;
+	/* ------------------- */
 
-		// Обработка мигания цифр
-		if((SysTick_GetTicks() - start_selection) >= SELECTION_MODE_TIMEOUT) {
-			if(mode == TIMER_SET_SECONDS_MODE) {
+	/* Prepare Time on Display */
+	SSD1306_Clear();
+	minutes.value = 0; // Set start minutes
+	seconds.value = 0; // Set start seconds
+	DisplayTimeDigits(true, true); // Display time
+	DisplayTimeDelimiter();
+	if(SSD1306_Update() != I2C_OK) // Turn changes into pixels on display
+		return -1;
+	/* ----------------------- */
+	
+	TIMER_Start(TIM4);
+	
+	while(1) {
+		/* Press Start Button */
+		if(BUTTON_IsPressed(START_BUTTON_GPIO, START_BUTTON_PIN, START_BUTTON_PULL)){
+			if(!TIMER_IsRunning(TIM3) && !(minutes.value == 0 && seconds.value == 0)) {
+				DisplayTimeDigits(true, true);
+				if(SSD1306_Update() != I2C_OK)
+					return -1;
+			
+				mode = MODE_START_COUNTDOWN_MODE;
+				TIMER_Start(TIM3);
+				TIMER_Stop(TIM4);
+			}
+		}
+		
+		/* Update Time on Display */
+		if(is_time_updated) {
+			is_time_updated = false;
+			DisplayTimeDigits(true, true);
+			if(SSD1306_Update() != I2C_OK)
+					return -1;
+		}
+		
+		/* Update Time Selection on Display */
+		if(is_selection_updated) {
+			is_selection_updated = false;
+			if(mode == MODE_SET_SECONDS_MODE) {
 				if(is_seconds_displayed) 
 					FadeTimeDigits(false, true);
 				else 
 					DisplayTimeDigits(false, true);
-				
-				if(SSD1306_Update() != I2C_OK) 
-					return -1;
 			}
-			if(mode == TIMER_SET_MINUTES_MODE){
+			else if(mode == MODE_SET_MINUTES_MODE){
 				if(is_minutes_displayed) 
 					FadeTimeDigits(true, false);
 				else 
 					DisplayTimeDigits(true, false);
-				
-				if(SSD1306_Update() != I2C_OK) 
-					return -1;
 			}
-			start_selection += SELECTION_MODE_TIMEOUT;
+			if(SSD1306_Update() != I2C_OK)
+					return -1;
 		}
 		
-		// Обработка вращения энкодера
+		/* Update Countdown's Finish */
+		if(is_buzzer_active) {
+			is_buzzer_active = false;
+			if(is_minutes_displayed && is_seconds_displayed)
+				FadeTimeDigits(true, true);
+			else	
+				DisplayTimeDigits(true, true);
+			
+			if(SSD1306_Update() != I2C_OK)
+					return -1;
+		}
+		
+		/* Encoder SW Button*/
+    sw = (GPIOA->IDR & GPIO_IDR_IDR3) ? 1U : 0U; // read button state
+    sw_now = SysTick_GetTicks();
+    if (sw != prev_sw) { // If signal changed, read again
+        sw_timestamp = sw_now;
+        prev_sw = sw;
+    }
+    if ((sw_now - sw_timestamp >= 20U) && (sw != stable_sw)) { // signal is stable for 20 мс
+        stable_sw = sw;
+        if (!stable_sw) { // SW pressed
+					mode = (mode == MODE_SET_SECONDS_MODE)
+                 ? MODE_SET_MINUTES_MODE
+                 : MODE_SET_SECONDS_MODE;
+					
+					is_buzzer_active = false;
+					TIMER_Stop(TIM3);
+					if(!TIMER_IsRunning(TIM4))
+						TIMER_Start(TIM4);
+					
+					DisplayTimeDigits(true, true);
+					if(SSD1306_Update() != I2C_OK) 
+						return -1;
+        }
+    }
+		
+		/* Encoder's Rotation */
 		if(prev_cnt != *current_cnt) {
 			uint16_t cnt = (uint16_t)(*current_cnt);
 			int16_t delta = (int16_t)(cnt - prev_cnt);
 			if (abs(delta) >= KY040_CNT_OFFSET) {
 				int diff = abs(delta) / KY040_CNT_OFFSET;
-				
-				// if rotation is --
-				if (delta < 0) {
-					if(mode == TIMER_SET_MINUTES_MODE) 			 // if selected minutes
+				if (delta < 0) { // if rotation is --
+					if(mode == MODE_SET_MINUTES_MODE) 			 // if selected minutes
 						DecrementMinutes((uint16_t)diff);
-					else if (mode == TIMER_SET_SECONDS_MODE) // if selected seconds
+					else if (mode == MODE_SET_SECONDS_MODE) // if selected seconds
 						DecrementSeconds((uint16_t)diff);
 				}
 				else { // if rotation is ++
-					if(mode == TIMER_SET_MINUTES_MODE) 			// if selected minutes
+					if(mode == MODE_SET_MINUTES_MODE) 			// if selected minutes
 						IncrementMinutes((uint16_t)diff);
-					else if(mode == TIMER_SET_SECONDS_MODE) // if selected seconds
+					else if(mode == MODE_SET_SECONDS_MODE) // if selected seconds
 						IncrementSeconds((uint16_t)diff);	
 				}
 				
@@ -158,42 +217,6 @@ int main() {
 					return -1;
 			}
 		}
-		
-		/*
-		if((SysTick_GetTicks() - start_countdown) >= COUNTDOWN_TIMEOUT) {
-			if(seconds.value == 0 && minutes.value == 0) {
-				// toggle
-				
-				for(int i = 0; i < 5; i++) {
-					FadeTimeDigits(true, true);
-					if(SSD1306_Update() != I2C_OK)
-						return -1;
-					
-					SysTick_DelayMs(200);
-					
-					DisplayTimeDigits();
-					if(SSD1306_Update() != I2C_OK)
-						return -1;
-					
-					SysTick_DelayMs(200);
-				}
-				
-				return 0;
-			}
-			
-			if (seconds.value == 0) {
-				seconds.value = 59;
-				minutes.value--;
-			}
-			else 
-				seconds.value--;
-			
-			DisplayTimeDigits();
-			if(SSD1306_Update() != I2C_OK)
-				return -1;
-			start_countdown += COUNTDOWN_TIMEOUT;
-		}
-		*/
 	}
 }
 
@@ -242,4 +265,36 @@ void DecrementMinutes(uint16_t value) {
 
 void DecrementSeconds(uint16_t value) {
     seconds.value = (uint8_t)((seconds.value + 60U - (value % 60U)) % 60U);
+}
+
+void TIM3_IRQHandler(void)
+{
+	if(TIM3->SR & TIM_SR_UIF) {
+		TIM3->SR &= ~(TIM_SR_UIF);
+		
+		if (seconds.value == 0) {
+					seconds.value = 59;
+					minutes.value--;
+				}
+				else 
+					seconds.value--;
+		
+		if(seconds.value == 0 && minutes.value == 0) {
+			TIMER_Stop(TIM3);
+			mode = MODE_END_COUNTDOWN_MODE;
+			
+			TIMER_Start(TIM4);
+		}
+		is_time_updated = true;
+	}
+}
+
+void TIM4_IRQHandler(void) {
+	if(TIM4->SR & TIM_SR_UIF) {
+		TIM4->SR &= ~(TIM_SR_UIF);
+		if(mode == MODE_SET_MINUTES_MODE || mode == MODE_SET_SECONDS_MODE)
+			is_selection_updated = true;
+		else if(mode == MODE_END_COUNTDOWN_MODE)
+			is_buzzer_active = true;
+	}
 }
