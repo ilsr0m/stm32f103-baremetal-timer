@@ -50,6 +50,10 @@ TIMER_Status_t TIM_Init(TIM_TypeDef *timer, uint32_t clock_hz, uint32_t period_m
 	timer->PSC = (uint16_t)(clock_hz / 10000U - 1U);
 	timer->ARR = (uint16_t)(period_ms * 10U - 1U);
 	
+	timer->EGR = TIM_EGR_UG;
+	timer->SR &= ~TIM_SR_UIF;
+	timer->DIER |= TIM_DIER_UIE;
+	
 	return TIMER_OK;
 }
 
