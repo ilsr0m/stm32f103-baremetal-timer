@@ -1,3 +1,13 @@
+/**
+ * @file timers.h
+ * @brief Hardware timer driver for STM32F103.
+ *
+ * Provides timer initialization, period and input clock frequency
+ * configuration, start and stop operations, and timer state detection.
+ *
+ * @note Supports TIM2, TIM3 and TIM4.
+ */
+ 
 #ifndef TIMERS_H
 #define TIMERS_H
 
