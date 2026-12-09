@@ -1,3 +1,12 @@
+/**
+ * @file main.c
+ * @brief Countdown timer application for STM32F103.
+ *
+ * Implements countdown timer functionality, rotary encoder input
+ * processing, time selection, OLED display management
+ * and countdown completion indication.
+ */
+ 
 #include "stm32f10x.h"
 #include <stdlib.h>
 
@@ -8,33 +17,45 @@
 #include "btn.h"
 #include "systick.h" 
 
-/* Start Button Values */
-#define START_BUTTON_GPIO (GPIO_TypeDef*) GPIOA
-#define START_BUTTON_PIN (uint8_t) 2U
-#define START_BUTTON_PULL (BUTTON_Pull_t) BUTTON_PULL_EXTERNAL
+/* Start Button Configuration */
+#define START_BUTTON_GPIO (GPIO_TypeDef*) GPIOA									/**< Start button GPIO port. */
+#define START_BUTTON_PIN (uint8_t) 2U  													/**< Start button GPIO pin. */
+#define START_BUTTON_PULL (BUTTON_Pull_t) BUTTON_PULL_EXTERNAL  /**< Start button pull resistor configuration. */
 
-/* Timer Values */
-#define TIMER_FREQUENCY_HZ 72000000U
-#define TIMER_TIM3_TIMEOUT 1000U
-#define TIMER_TIM4_TIMEOUT 500U
+/* Timer Configuration */
+#define TIMER_FREQUENCY_HZ 72000000U 	/**< Timer input clock frequency in Hz. */
+#define TIMER_TIM3_TIMEOUT 1000U 			/**< Countdown timer period in milliseconds. */
+#define TIMER_TIM4_TIMEOUT 500U				/**< Display blinking period in milliseconds. */
 
-#define NUMBER_SIZE (SSD1306_Size_t) {25, 60}
-#define NUMBER_GAP (uint8_t) 5U
+/* Time Digits Configuration */
+#define NUMBER_SIZE (SSD1306_Size_t) {25, 60} /**< Digit dimensions in pixels. */
+#define NUMBER_GAP (uint8_t) 5U								/**< Horizontal gap between digits in pixels. */
+
+/** @brief Position of the first minutes digit. */
 #define MINUTES_START_POSITION (SSD1306_Position_t) {1, 2}
+
+/** @brief Position of the first seconds digit. */
 #define SECONDS_START_POSITION (SSD1306_Position_t) {NUMBER_SIZE.width * 2 + 21, 2}
+
+/** @brief Position of the second minutes digit. */
 #define MINUTES_NEXT_POSITION  (SSD1306_Position_t) {MINUTES_START_POSITION.x + NUMBER_SIZE.width + NUMBER_GAP, 2}
+
+/** @brief Position of the second seconds digit. */
 #define SECONDS_NEXT_POSITION  (SSD1306_Position_t) {SECONDS_START_POSITION.x + NUMBER_SIZE.width + NUMBER_GAP, 2}
 
-#define DELIMITER_SIZE 									(SSD1306_Size_t    )	{3, 3}
-#define DELIMIMITER_START_POSITION_UP   (SSD1306_Position_t) {62, 17}
-#define DELIMIMITER_START_POSITION_DOWN (SSD1306_Position_t) {62, 44}
+/* Time Delimiter Configuration */
+#define DELIMITER_SIZE 									(SSD1306_Size_t    )	{3, 3}  /**< Delimiter dot dimensions in pixels. */
+#define DELIMIMITER_START_POSITION_UP   (SSD1306_Position_t) {62, 17} /**< Upper delimiter dot position. */
+#define DELIMIMITER_START_POSITION_DOWN (SSD1306_Position_t) {62, 44} /**< Lower delimiter dot position. */
 
-// TODO: Изменить состояние по нажатию SW 
+/**
+ * @brief Countdown timer operating modes.
+ */
 typedef enum {
-	MODE_SET_MINUTES_MODE = 0,
-	MODE_SET_SECONDS_MODE,
-	MODE_START_COUNTDOWN_MODE,
-	MODE_END_COUNTDOWN_MODE
+	MODE_SET_MINUTES_MODE = 0, 	/**< Minutes adjustment mode. */
+	MODE_SET_SECONDS_MODE, 			/**< Seconds adjustment mode. */
+	MODE_START_COUNTDOWN_MODE,	/**< Active countdown mode. */
+	MODE_END_COUNTDOWN_MODE			/**< Countdown completion indication mode. */
 }timer_mode_t;
 
 static volatile timer_mode_t mode = MODE_SET_SECONDS_MODE;
@@ -48,21 +69,81 @@ static volatile bool is_seconds_displayed = false;
 static volatile bool is_selection_updated = false;
 static volatile bool is_buzzer_active 	  = false;
 
-void FadeTimeDigits(bool fade_minutes, bool fade_seconds);
-void DisplayTimeDigits(bool display_minutes, bool display_seconds);
-void DisplayTimeDelimiter(void);
-
-void IncrementMinutes(uint16_t value);
-void IncrementSeconds(uint16_t value);
-void DecrementMinutes(uint16_t value);
-void DecrementSeconds(uint16_t value);
-
 static volatile uint16_t* current_cnt = &TIM2->CNT;
 static uint16_t prev_cnt = 0;
 
+/**
+ * @brief Hides selected time digits in the display buffer.
+ *
+ * @param[in] fade_minutes Whether to hide minutes.
+ * @param[in] fade_seconds Whether to hide seconds.
+ */
+void FadeTimeDigits(bool fade_minutes, bool fade_seconds);
+
+/**
+ * @brief Draws selected time digits in the display buffer.
+ *
+ * @param[in] display_minutes Whether to display minutes.
+ * @param[in] display_seconds Whether to display seconds.
+ */
+void DisplayTimeDigits(bool display_minutes, bool display_seconds);
+
+/**
+ * @brief Draws the delimiter between minutes and seconds.
+ */
+void DisplayTimeDelimiter(void);
+
+/**
+ * @brief Increments minutes with wraparound at 60.
+ *
+ * @param[in] value Number of minutes to add.
+ */
+void IncrementMinutes(uint16_t value);
+
+/**
+ * @brief Increments seconds with wraparound at 60.
+ *
+ * @param[in] value Number of seconds to add.
+ */
+void IncrementSeconds(uint16_t value);
+
+/**
+ * @brief Decrements minutes with wraparound at 0.
+ *
+ * @param[in] value Number of minutes to subtract.
+ */
+void DecrementMinutes(uint16_t value);
+
+/**
+ * @brief Decrements seconds with wraparound at 0.
+ *
+ * @param[in] value Number of seconds to subtract.
+ */
+void DecrementSeconds(uint16_t value);
+
+/**
+ * @brief Handles the countdown timer interrupt.
+ *
+ * Decrements the remaining time, requests a display update
+ * and switches to countdown completion mode when time reaches zero.
+ */
 void TIM3_IRQHandler(void);
+
+/**
+ * @brief Handles the periodic indication timer interrupt.
+ *
+ * Requests a time selection update or countdown completion
+ * indication depending on the current operating mode.
+ */
 void TIM4_IRQHandler(void);
 
+/**
+ * @brief Application entry point.
+ *
+ * Initializes peripherals and executes the main application loop.
+ *
+ * @return -1 if a peripheral initialization or operation fails.
+ */
 int main() {
 	/* Initialize Systick */
 	if(SysTick_Init() != SYSTICK_OK)
