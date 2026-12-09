@@ -29,3 +29,6 @@ DebugConfig/
 # Windows files
 Thumbs.db
 Desktop.ini
+
+# Keil Event Recorder stub
+EventRecorderStub.scvd
