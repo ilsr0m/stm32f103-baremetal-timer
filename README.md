@@ -15,11 +15,12 @@ without the STM32 HAL or LL libraries.
 - Rotary encoder input using hardware encoder mode.
 - Dedicated countdown start button.
 - Blinking indication of the selected time digits.
-- Visual indication of countdown completion.
-- Interrupt-driven countdown and display blinking.
+- Synchronized visual and audible indication of countdown completion.
+- Interrupt-driven countdown and periodic indication.
 - Software debouncing of the encoder push button.
 - Hardware debouncing of the start button.
 - Custom SSD1306 graphics and I2C drivers.
+- Dedicated active buzzer driver.
 - Doxygen API documentation.
 
 ## Hardware
@@ -28,8 +29,8 @@ without the STM32 HAL or LL libraries.
 - SSD1306 OLED display (128x64, I2C)
 - KY-040 rotary encoder
 - Push button with an external RC debounce circuit
+- YL-44 active buzzer module (TMB12A05)
 - ST-Link programmer/debugger
-- Active buzzer module (planned)
 
 ## Pin Configuration
 
@@ -41,6 +42,7 @@ without the STM32 HAL or LL libraries.
 | KY-040 | DT | PA1 |
 | KY-040 | SW | PA3 |
 | Start button | Signal | PA2 |
+| YL-44 buzzer | I/O | PA4 |
 
 ## Peripheral Configuration
 
@@ -51,7 +53,7 @@ without the STM32 HAL or LL libraries.
 | TIM3 | Countdown timer (1000 ms) |
 | TIM4 | Display blinking (500 ms) |
 | SysTick | Millisecond time base, delays and timeouts |
-| GPIO | Button input and peripheral configuration |
+| GPIO | Button input, buzzer output and peripheral configuration |
 
 ## Operating Modes
 
@@ -62,7 +64,7 @@ The application implements four operating modes:
 | Minutes adjustment | Adjusts the minutes value |
 | Seconds adjustment | Adjusts the seconds value |
 | Active countdown | Decrements the remaining time |
-| Countdown completion | Indicates that the countdown has finished |
+| Countdown completion | Blinks the time digits and sounds the buzzer periodically |
 
 ## Controls
 
@@ -71,7 +73,7 @@ The application implements four operating modes:
 - Press the encoder push button to switch between minutes and seconds.
 - Press the start button to start the countdown.
 - Press the encoder push button during the countdown to stop it.
-- Press the encoder push button to dismiss the completion indication.
+- Press the encoder push button to dismiss the completion indication and silence the buzzer.
 
 ## Project Structure
 
@@ -79,6 +81,7 @@ The application implements four operating modes:
 stm32f103-baremetal-timer/
 ├── Inc/
 │   ├── btn.h
+│   ├── buzzer.h
 │   ├── i2c.h
 │   ├── ky040.h
 │   ├── ssd1306.h
@@ -86,6 +89,7 @@ stm32f103-baremetal-timer/
 │   └── timers.h
 ├── Src/
 │   ├── btn.c
+│   ├── buzzer.c
 │   ├── i2c.c
 │   ├── ky040.c
 │   ├── ssd1306.c
@@ -106,6 +110,7 @@ stm32f103-baremetal-timer/
 | KY040 | Rotary encoder configuration |
 | Timers | General-purpose hardware timer management |
 | Button | GPIO button configuration and state detection |
+| Buzzer | GPIO initialization and active buzzer on/off control |
 | SysTick | System tick counter and millisecond delays |
 | Main | Application logic and operating modes |
 
@@ -114,12 +119,18 @@ stm32f103-baremetal-timer/
 The firmware uses a bare-metal superloop architecture
 combined with hardware interrupts.
 
-Hardware timers generate periodic events for countdown
-processing and display blinking.
+TIM3 generates periodic events for countdown processing.
+TIM4 provides the periodic timing for selected-digit blinking
+and, after countdown completion, synchronized display blinking
+and buzzer activation.
 
 Interrupt handlers update the countdown state and set
-event flags, while display rendering and I2C communication
-are performed in the main application loop.
+event flags, while display rendering, I2C communication
+and buzzer switching are performed in the main application loop.
+
+The YL-44 buzzer is controlled through a GPIO output.
+The module uses active-low control: a LOW level activates
+the buzzer, while a HIGH level deactivates it.
 
 Peripheral drivers are implemented as separate modules
 to simplify maintenance and reuse in other STM32 projects.
@@ -148,11 +159,12 @@ are documented using Doxygen.
 
 ## Project Status
 
-The countdown timer is currently functional.
+The countdown timer is functional, including rotary encoder
+control, OLED indication and periodic audible notification
+when the countdown finishes.
 
 Planned improvements:
 
-- [ ] Audible countdown completion indication.
 - [ ] Application code refactoring.
 - [ ] Battery-powered operation.
 - [ ] Custom PCB.
