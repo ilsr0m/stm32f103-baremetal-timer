@@ -79,6 +79,9 @@ The application implements four operating modes:
 
 ```text
 stm32f103-baremetal-timer/
+├── Assets/
+│   ├── prototype.jpg
+│   └── demo.gif
 ├── Inc/
 │   ├── btn.h
 │   ├── buzzer.h
@@ -162,6 +165,14 @@ are documented using Doxygen.
 The countdown timer is functional, including rotary encoder
 control, OLED indication and periodic audible notification
 when the countdown finishes.
+
+## Hardware Prototype
+
+![STM32 Countdown Timer](Assets/prototype.jpg)
+
+## Demonstration
+
+![Countdown Timer Demo](Assets/demo.gif)
 
 Planned improvements:
 
