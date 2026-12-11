@@ -15,12 +15,17 @@
 #include "ky040.h"
 #include "timers.h"
 #include "btn.h"
+#include "buzzer.h"
 #include "systick.h" 
 
 /* Start Button Configuration */
 #define START_BUTTON_GPIO (GPIO_TypeDef*) GPIOA									/**< Start button GPIO port. */
 #define START_BUTTON_PIN (uint8_t) 2U  													/**< Start button GPIO pin. */
 #define START_BUTTON_PULL (BUTTON_Pull_t) BUTTON_PULL_EXTERNAL  /**< Start button pull resistor configuration. */
+
+/* Buzzer Configuration */
+#define BUZZER_GPIO (GPIO_TypeDef*) GPIOA	/**< Buzzer GPIO port. */
+#define BUZZER_PIN (uint8_t) 4U 					/**< Buzzer GPIO pin. */
 
 /* Timer Configuration */
 #define TIMER_FREQUENCY_HZ 72000000U 	/**< Timer input clock frequency in Hz. */
@@ -174,6 +179,13 @@ int main() {
 	KY040_Init();
 	/* ------------------- */
 	
+	/* Initialize Buzzer */
+	if(BUZZER_Init(BUZZER_GPIO, BUZZER_PIN) != BUZZER_OK) {
+		return -1;
+	}
+	BUZZER_Off(BUZZER_GPIO, BUZZER_PIN);
+	/* ----------------- */
+	
 	/* Button Debouncing */
 	uint8_t prev_sw = 1U;
 	uint8_t stable_sw = 1U;
@@ -203,6 +215,9 @@ int main() {
 					return -1;
 			
 				mode = MODE_START_COUNTDOWN_MODE;
+				
+				BUZZER_Off(BUZZER_GPIO, BUZZER_PIN);
+				
 				TIMER_Start(TIM3);
 				TIMER_Stop(TIM4);
 			}
@@ -238,11 +253,14 @@ int main() {
 		/* Update Countdown's Finish */
 		if(is_buzzer_active) {
 			is_buzzer_active = false;
-			if(is_minutes_displayed && is_seconds_displayed)
+			if(is_minutes_displayed && is_seconds_displayed) {
 				FadeTimeDigits(true, true);
-			else	
+				BUZZER_On(BUZZER_GPIO, BUZZER_PIN);
+			}
+			else {	
 				DisplayTimeDigits(true, true);
-			
+				BUZZER_Off(BUZZER_GPIO, BUZZER_PIN);
+			}
 			if(SSD1306_Update() != I2C_OK)
 					return -1;
 		}
@@ -262,6 +280,8 @@ int main() {
                  : MODE_SET_SECONDS_MODE;
 					
 					is_buzzer_active = false;
+					BUZZER_Off(BUZZER_GPIO, BUZZER_PIN);
+					
 					TIMER_Stop(TIM3);
 					if(!TIMER_IsRunning(TIM4))
 						TIMER_Start(TIM4);
@@ -298,6 +318,7 @@ int main() {
 					return -1;
 			}
 		}
+		
 	}
 }
 
