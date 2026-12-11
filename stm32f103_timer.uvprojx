@@ -474,6 +474,11 @@
               <FileType>5</FileType>
               <FilePath>.\Inc\btn.h</FilePath>
             </File>
+            <File>
+              <FileName>buzzer.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Inc\buzzer.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -508,6 +513,11 @@
               <FileName>btn.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Src\btn.c</FilePath>
+            </File>
+            <File>
+              <FileName>buzzer.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Src\buzzer.c</FilePath>
             </File>
           </Files>
         </Group>
